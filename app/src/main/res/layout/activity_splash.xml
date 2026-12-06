@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:padding="32dp" android:background="#0D182E">
+    <TextView android:layout_width="104dp" android:layout_height="104dp"
+        android:gravity="center" android:text="♫" android:textSize="54sp"
+        android:textColor="#FFFFFF" android:background="@drawable/bg_splash_logo"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="YUTA MUSIC" android:textSize="25sp" android:textStyle="bold"
+        android:letterSpacing="0.12" android:textColor="#FFFFFF"
+        android:layout_marginTop="24dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="YOUR SOUND. YOUR WORLD." android:textSize="10sp"
+        android:letterSpacing="0.18" android:textColor="#9DB6E5"
+        android:layout_marginTop="8dp"/>
+    <ProgressBar android:id="@+id/splashProgress" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="190dp" android:layout_height="4dp"
+        android:max="100" android:progress="0" android:progressTint="#5E9BFF"
+        android:progressBackgroundTint="#263A5C" android:layout_marginTop="54dp"/>
+    <TextView android:id="@+id/splashStatus" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="Preparing your music space"
+        android:textSize="11sp" android:textColor="#9DB6E5"
+        android:layout_marginTop="13dp"/>
+</LinearLayout>
