@@ -1,25 +1,36 @@
 package com.yuta.music
+
 import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import kotlin.math.abs
 
 class FloatingPlayerService : Service() {
     private lateinit var wm: WindowManager
-    private var view: LinearLayout? = null
+    private var root: LinearLayout? = null
+    private var params: WindowManager.LayoutParams? = null
     private var controller: MediaController? = null
     private var future: ListenableFuture<MediaController>? = null
+    private var expanded = false
+    private var downX = 0f
+    private var downY = 0f
+    private var startX = 0
+    private var startY = 0
+    private var dragged = false
 
     override fun onCreate() {
         super.onCreate()
@@ -33,51 +44,124 @@ class FloatingPlayerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
-        val compact = intent?.getBooleanExtra("compact", false) ?: false
-        showOverlay(compact)
+        expanded = intent?.getBooleanExtra("compact", false) ?: false
+        renderOverlay()
         return START_NOT_STICKY
     }
 
-    private fun showOverlay(compact: Boolean) {
-        view?.let { try { wm.removeView(it) } catch (_: Exception) {} }
-        val root = LinearLayout(this).apply {
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun renderOverlay() {
+        root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 5, 8, 5)
-            setBackgroundColor(0xF0182E55.toInt())
+            setPadding(dp(if (expanded) 12 else 0), dp(if (expanded) 7 else 0),
+                dp(if (expanded) 12 else 0), dp(if (expanded) 7 else 0))
+            background = if (expanded) rounded(0xF5111D32.toInt(), dp(28))
+                else rounded(0xFF246BFD.toInt(), dp(40))
+            elevation = dp(12).toFloat()
         }
-        val title = TextView(this).apply {
-            text = if (compact) "YUTA MUSIC" else "YUTA ♪"
-            textSize = 12f; setTextColor(-1)
+
+        if (!expanded) {
+            val bubble = TextView(this).apply {
+                text = "♫"
+                textSize = 27f
+                gravity = Gravity.CENTER
+                setTextColor(0xFFFFFFFF.toInt())
+                background = rounded(0xFF246BFD.toInt(), dp(40))
+                elevation = dp(12).toFloat()
+            }
+            container.addView(bubble, LinearLayout.LayoutParams(dp(60), dp(60)))
+            bubble.setOnClickListener { expanded = true; renderOverlay() }
+        } else {
+            val art = TextView(this).apply {
+                text = "♫"; textSize = 20f; gravity = Gravity.CENTER
+                setTextColor(0xFFFFFFFF.toInt())
+                background = rounded(0xFF3979F6.toInt(), dp(14))
+            }
+            container.addView(art, LinearLayout.LayoutParams(dp(42), dp(42)))
+            val name = TextView(this).apply {
+                text = "YUTA"; textSize = 10f; setTextColor(0xFF9CB9EE.toInt())
+                setPadding(dp(9), 0, dp(5), 0)
+            }
+            container.addView(name)
+            control(container, "‹") { controller?.seekToPreviousMediaItem() }
+            control(container, if (controller?.isPlaying == true) "Ⅱ" else "▶") {
+                controller?.let { if (it.isPlaying) it.pause() else it.play() }
+                renderOverlay()
+            }
+            control(container, "›") { controller?.seekToNextMediaItem() }
+            control(container, "⌄") { expanded = false; renderOverlay() }
+            control(container, "×") { stopSelf() }
         }
-        root.addView(title)
-        fun addControl(label: String, action: () -> Unit) {
-            root.addView(Button(this).apply {
-                text = label; textSize = 12f; isAllCaps = false
-                setOnClickListener { action() }
-            })
-        }
-        addControl("▶") { controller?.let { if (it.isPlaying) it.pause() else it.play() } }
-        if (compact) {
-            addControl("◀") { controller?.seekToPreviousMediaItem() }
-            addControl("▶|") { controller?.seekToNextMediaItem() }
-        }
-        addControl("×") { stopSelf() }
-        val type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+
+        val windowParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.END; x = 12; y = 170 }
-        view = root
-        wm.addView(root, params)
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = resources.displayMetrics.widthPixels - dp(if (expanded) 270 else 76)
+            y = dp(180)
+        }
+        container.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY
+                    startX = windowParams.x; startY = windowParams.y
+                    dragged = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (abs(dx) > dp(5) || abs(dy) > dp(5)) dragged = true
+                    if (dragged) {
+                        windowParams.x = (startX + dx).toInt()
+                        windowParams.y = (startY + dy).toInt()
+                        try { wm.updateViewLayout(container, windowParams) } catch (_: Exception) {}
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!dragged && !expanded) { expanded = true; renderOverlay() }
+                    true
+                }
+                else -> true
+            }
+        }
+        root = container
+        params = windowParams
+        wm.addView(container, windowParams)
+    }
+
+    private fun control(parent: LinearLayout, label: String, action: () -> Unit) {
+        val button = TextView(this).apply {
+            text = label; textSize = 20f; gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+            background = rounded(0xFF293B5C.toInt(), dp(18))
+        }
+        parent.addView(button, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+            marginStart = dp(4); marginEnd = dp(2)
+        })
+        button.setOnClickListener { action() }
+    }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = radius.toFloat()
     }
 
     override fun onDestroy() {
-        view?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         future?.let { MediaController.releaseFuture(it) }
         controller = null
+        root = null
         super.onDestroy()
     }
+
     override fun onBind(intent: Intent?): IBinder? = null
 }
