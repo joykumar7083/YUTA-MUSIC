@@ -15,6 +15,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -27,6 +31,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var songsBox: LinearLayout
     private lateinit var currentTitle: TextView
     private lateinit var currentArtist: TextView
+    private lateinit var youtubeWebView: WebView
     private val songs = mutableListOf<Song>()
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -42,6 +47,15 @@ class MainActivity : AppCompatActivity() {
         songsBox = findViewById(R.id.songList)
         currentTitle = findViewById(R.id.nowPlaying)
         currentArtist = findViewById(R.id.artistPlaying)
+        youtubeWebView = findViewById(R.id.youtubeWebView)
+        youtubeWebView.webViewClient = WebViewClient()
+        youtubeWebView.webChromeClient = WebChromeClient()
+        youtubeWebView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            cacheMode = WebSettings.LOAD_DEFAULT
+        }
         val token = SessionToken(this, ComponentName(this, MusicPlaybackService::class.java))
         controllerFuture = MediaController.Builder(this, token).buildAsync()
         controllerFuture?.addListener({
@@ -124,20 +138,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun showLocal() {
         findViewById<LinearLayout>(R.id.youtubeSearchBox).visibility = View.GONE
-        songsBox.visibility = View.VISIBLE
-        loadSongs()
+        findViewById<LinearLayout>(R.id.libraryContent).visibility = View.VISIBLE
+        if (songs.isEmpty()) loadSongs()
     }
     private fun showYoutube() {
         findViewById<LinearLayout>(R.id.youtubeSearchBox).visibility = View.VISIBLE
-        songsBox.visibility = View.GONE
+        findViewById<LinearLayout>(R.id.libraryContent).visibility = View.GONE
+        if (youtubeWebView.url == null) youtubeWebView.loadUrl("https://m.youtube.com/")
     }
     private fun searchYoutube() {
         val query = findViewById<EditText>(R.id.searchInput).text.toString().trim()
         if (query.isBlank()) {
             Toast.makeText(this, "Enter a song or artist name.", Toast.LENGTH_SHORT).show(); return
         }
-        startActivity(Intent(Intent.ACTION_VIEW,
-            Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query))))
+        youtubeWebView.loadUrl("https://m.youtube.com/results?search_query=" + Uri.encode(query))
     }
     private fun launchOverlay(compact: Boolean) {
         if (!Settings.canDrawOverlays(this)) {
@@ -148,6 +162,7 @@ class MainActivity : AppCompatActivity() {
         startService(Intent(this, FloatingPlayerService::class.java).putExtra("compact", compact))
     }
     override fun onDestroy() {
+        if (::youtubeWebView.isInitialized) youtubeWebView.destroy()
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controller = null
         super.onDestroy()
