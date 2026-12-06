@@ -1,0 +1,129 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#F5F8FF" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingTop="18dp" android:paddingBottom="28dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="GOOD MUSIC. ZERO DISTRACTIONS." android:textColor="#7B8AA5"
+                    android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.12"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="YUTA MUSIC" android:textColor="#14233B" android:textSize="28sp"
+                    android:textStyle="bold" android:layout_marginTop="4dp"/>
+            </LinearLayout>
+            <TextView android:layout_width="46dp" android:layout_height="46dp"
+                android:gravity="center" android:text="Y" android:textColor="#FFFFFF"
+                android:textStyle="bold" android:textSize="20sp" android:background="#246BFD"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="22dp"
+            android:background="#E9EFFA" android:padding="5dp">
+            <Button android:id="@+id/tabLocal" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:text="My Library" android:textAllCaps="false"/>
+            <Button android:id="@+id/tabYoutube" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:text="YouTube Search" android:textAllCaps="false"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/youtubeSearchBox" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone" android:layout_marginTop="16dp"
+            android:background="@drawable/bg_soft_card" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Find your next track" android:textColor="#17243B"
+                android:textSize="17sp" android:textStyle="bold"/>
+            <EditText android:id="@+id/searchInput" android:layout_width="match_parent"
+                android:layout_height="52dp" android:hint="Song, artist or mix"
+                android:singleLine="true" android:inputType="text"
+                android:layout_marginTop="10dp"/>
+            <Button android:id="@+id/searchYoutube" android:layout_width="match_parent"
+                android:layout_height="48dp" android:text="Search on YouTube"
+                android:textAllCaps="false"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/permissionInfo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Your music, ready when you are."
+            android:textColor="#7B8AA5" android:textSize="12sp" android:layout_marginTop="18dp"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Your library" android:textColor="#14233B"
+                android:textSize="20sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="ON DEVICE" android:textColor="#246BFD" android:textSize="10sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/songList" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginTop="10dp"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/bg_player_card"
+            android:padding="18dp" android:layout_marginTop="22dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="NOW PLAYING" android:textColor="#D5E6FF" android:textSize="10sp"
+                android:textStyle="bold" android:letterSpacing="0.14"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:layout_marginTop="14dp">
+                <TextView android:layout_width="58dp" android:layout_height="58dp"
+                    android:gravity="center" android:text="♫" android:textColor="#FFFFFF"
+                    android:textSize="34sp" android:background="#386FE0"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:paddingStart="14dp">
+                    <TextView android:id="@+id/nowPlaying" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="Choose a song"
+                        android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"
+                        android:maxLines="1"/>
+                    <TextView android:id="@+id/artistPlaying" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="YUTA MUSIC PLAYER"
+                        android:textColor="#D5E6FF" android:textSize="12sp" android:layout_marginTop="4dp"/>
+                </LinearLayout>
+            </LinearLayout>
+            <SeekBar android:id="@+id/progress" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:progressTint="#FFFFFF" android:thumbTint="#FFFFFF"
+                android:progressBackgroundTint="#8DB8FF"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:orientation="horizontal">
+                <Button android:id="@+id/previous" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:text="|◀" android:textColor="#FFFFFF"
+                    android:backgroundTint="#2453B8"/>
+                <Button android:id="@+id/playPause" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:text="▶" android:textColor="#1553C7"
+                    android:backgroundTint="#FFFFFF" android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"/>
+                <Button android:id="@+id/next" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:text="▶|" android:textColor="#FFFFFF"
+                    android:backgroundTint="#2453B8"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="GAMING OVERLAY" android:textColor="#14233B" android:textSize="18sp"
+            android:textStyle="bold" android:layout_marginTop="24dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Keep your controls above the game. Choose a compact style."
+            android:textColor="#7B8AA5" android:textSize="12sp" android:layout_marginTop="4dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="12dp">
+            <Button android:id="@+id/overlayPill" android:layout_width="0dp"
+                android:layout_height="52dp" android:layout_weight="1"
+                android:text="Floating Pill" android:textAllCaps="false"/>
+            <Button android:id="@+id/overlayPanel" android:layout_width="0dp"
+                android:layout_height="52dp" android:layout_weight="1"
+                android:text="Compact Panel" android:textAllCaps="false"
+                android:layout_marginStart="10dp"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="YouTube search opens official YouTube results. Local audio playback works in the background; YouTube audio is not extracted or streamed by this app."
+            android:textColor="#8A97AC" android:textSize="11sp" android:lineSpacingExtra="3dp"
+            android:layout_marginTop="20dp"/>
+    </LinearLayout>
+</ScrollView>
