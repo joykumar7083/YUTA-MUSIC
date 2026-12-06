@@ -1,6 +1,7 @@
 package com.yuta.music
 
 import android.Manifest
+import android.content.ContentUris
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,6 +17,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import android.webkit.WebChromeClient
@@ -88,16 +90,17 @@ class MainActivity : AppCompatActivity() {
         songs.clear()
         songsBox.removeAllViews()
         val uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        val columns = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST)
+        val columns = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM_ID)
         contentResolver.query(uri, columns, "${MediaStore.Audio.Media.IS_MUSIC} != 0", null,
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC")?.use { c ->
             val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             while (c.moveToNext()) {
                 val id = c.getLong(idCol)
                 songs.add(Song(id, c.getString(titleCol) ?: "Unknown track",
-                    c.getString(artistCol) ?: "Unknown artist", Uri.withAppendedPath(uri, id.toString())))
+                    c.getString(artistCol) ?: "Unknown artist", Uri.withAppendedPath(uri, id.toString()), c.getLong(albumCol)))
             }
         }
         findViewById<TextView>(R.id.permissionInfo).text =
@@ -116,17 +119,21 @@ class MainActivity : AppCompatActivity() {
                 }
                 elevation = dp(1).toFloat()
             }
-            val artwork = TextView(this).apply {
-                text = "♫"
-                textSize = 25f
-                gravity = android.view.Gravity.CENTER
-                setTextColor(Color.WHITE)
+            val artwork = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
                 background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     intArrayOf(accent, blend(accent, Color.BLACK, 0.22f))
                 ).apply { cornerRadius = dp(14).toFloat() }
+                clipToOutline = true
+                if (song.albumId > 0) {
+                    val artUri = ContentUris.withAppendedId(
+                        Uri.parse("content://media/external/audio/albumart"), song.albumId
+                    )
+                    try { setImageURI(artUri) } catch (_: Exception) {}
+                }
             }
-            card.addView(artwork, LinearLayout.LayoutParams(dp(52), dp(52)))
+            card.addView(artwork, LinearLayout.LayoutParams(dp(54), dp(54)))
             val textBox = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(12), 0, dp(8), 0)
