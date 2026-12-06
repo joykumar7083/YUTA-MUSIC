@@ -1,6 +1,9 @@
 package com.yuta.music
 
 import android.Manifest
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -100,31 +103,70 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.permissionInfo).text =
             if (songs.isEmpty()) "No music found on this device yet." else "${songs.size} tracks available on this device"
         songs.forEachIndexed { index, song ->
-            val row = LinearLayout(this).apply {
+            val palette = intArrayOf(0xFF315DCE.toInt(), 0xFF7256C9.toInt(), 0xFF178A91.toInt(), 0xFFB45A79.toInt(), 0xFF426B8F.toInt())
+            val accent = palette[index % palette.size]
+            val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(12, 12, 12, 12)
-                setBackgroundResource(R.drawable.bg_soft_card)
-                addView(TextView(context).apply {
-                    text = "♫"; textSize = 23f; setTextColor(0xFF2563EB.toInt())
-                    gravity = android.view.Gravity.CENTER
-                }, LinearLayout.LayoutParams(42, 48))
-                val textBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(12, 0, 0, 0) }
-                textBox.addView(TextView(context).apply {
-                    text = song.title; textSize = 14f; setTextColor(0xFF17243B.toInt())
-                    maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-                })
-                textBox.addView(TextView(context).apply {
-                    text = song.artist; textSize = 11f; setTextColor(0xFF7B8AA5.toInt())
-                })
-                addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
-                setOnClickListener { playFrom(index) }
+                setPadding(dp(12), dp(10), dp(10), dp(10))
+                background = GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), 0xFFE8EDF5.toInt())
+                }
+                elevation = dp(1).toFloat()
             }
-            songsBox.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
+            val artwork = TextView(this).apply {
+                text = "♫"
+                textSize = 25f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(Color.WHITE)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(accent, blend(accent, Color.BLACK, 0.22f))
+                ).apply { cornerRadius = dp(14).toFloat() }
+            }
+            card.addView(artwork, LinearLayout.LayoutParams(dp(52), dp(52)))
+            val textBox = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, dp(8), 0)
+            }
+            textBox.addView(TextView(this).apply {
+                text = song.title
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(0xFF17243B.toInt())
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            textBox.addView(TextView(this).apply {
+                text = song.artist.ifBlank { "Unknown artist" }
+                textSize = 11f
+                setTextColor(0xFF8190A8.toInt())
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, dp(4), 0, 0)
+            })
+            card.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
+            val playIcon = TextView(this).apply {
+                text = "▶"
+                textSize = 14f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(0xFF246BFD.toInt())
+                background = GradientDrawable().apply {
+                    setColor(0xFFEAF1FF.toInt())
+                    cornerRadius = dp(13).toFloat()
+                }
+            }
+            card.addView(playIcon, LinearLayout.LayoutParams(dp(38), dp(38)))
+            card.setOnClickListener { playFrom(index) }
+            songsBox.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(9)
+            })
         }
     }
 
-    private fun playFrom(index: Int) {
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()\n\n    private fun blend(color: Int, other: Int, ratio: Float): Int {\n        val inverse = 1f - ratio\n        return Color.rgb((Color.red(color) * inverse + Color.red(other) * ratio).toInt(), (Color.green(color) * inverse + Color.green(other) * ratio).toInt(), (Color.blue(color) * inverse + Color.blue(other) * ratio).toInt())\n    }\n\n    private fun playFrom(index: Int) {
         val c = controller ?: run {
             Toast.makeText(this, "Player is connecting. Tap the song again.", Toast.LENGTH_SHORT).show()
             return
