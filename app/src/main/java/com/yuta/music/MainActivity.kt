@@ -166,7 +166,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()\n\n    private fun blend(color: Int, other: Int, ratio: Float): Int {\n        val inverse = 1f - ratio\n        return Color.rgb((Color.red(color) * inverse + Color.red(other) * ratio).toInt(), (Color.green(color) * inverse + Color.green(other) * ratio).toInt(), (Color.blue(color) * inverse + Color.blue(other) * ratio).toInt())\n    }\n\n    private fun playFrom(index: Int) {
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun blend(color: Int, other: Int, ratio: Float): Int {
+        val inverse = 1f - ratio
+        return Color.rgb((Color.red(color) * inverse + Color.red(other) * ratio).toInt(), (Color.green(color) * inverse + Color.green(other) * ratio).toInt(), (Color.blue(color) * inverse + Color.blue(other) * ratio).toInt())
+    }
+
+    private fun playFrom(index: Int) {
         val c = controller ?: run {
             Toast.makeText(this, "Player is connecting. Tap the song again.", Toast.LENGTH_SHORT).show()
             return
