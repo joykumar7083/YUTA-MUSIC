@@ -11,6 +11,10 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -31,6 +35,8 @@ class FloatingPlayerService : Service() {
     private var startX = 0
     private var startY = 0
     private var dragged = false
+    private var youtubeMode = false
+    private var youtubeView: WebView? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -54,7 +60,7 @@ class FloatingPlayerService : Service() {
     private fun renderOverlay() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         val container = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = if (expanded) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(if (expanded) 12 else 0), dp(if (expanded) 7 else 0),
                 dp(if (expanded) 12 else 0), dp(if (expanded) 7 else 0))
@@ -75,32 +81,51 @@ class FloatingPlayerService : Service() {
             container.addView(bubble, LinearLayout.LayoutParams(dp(60), dp(60)))
             bubble.setOnClickListener { expanded = true; renderOverlay() }
         } else {
+            val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val art = TextView(this).apply {
                 text = "♫"; textSize = 20f; gravity = Gravity.CENTER
                 setTextColor(0xFFFFFFFF.toInt())
                 background = rounded(0xFF3979F6.toInt(), dp(14))
             }
-            container.addView(art, LinearLayout.LayoutParams(dp(42), dp(42)))
+            header.addView(art, LinearLayout.LayoutParams(dp(42), dp(42)))
             val name = TextView(this).apply {
                 text = "YUTA"; textSize = 10f; setTextColor(0xFF9CB9EE.toInt())
                 setPadding(dp(9), 0, dp(5), 0)
             }
-            container.addView(name)
-            control(container, "‹") { controller?.seekToPreviousMediaItem() }
+            header.addView(name)
+            control(header, "YT") { youtubeMode = !youtubeMode; renderOverlay() }
+            control(header, "⌄") { expanded = false; youtubeMode = false; renderOverlay() }
+            control(header, "×") { stopSelf() }
+            container.addView(header)
+            if (youtubeMode) {
+                val web = WebView(this).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    settings.cacheMode = WebSettings.LOAD_DEFAULT
+                    webViewClient = WebViewClient()
+                    webChromeClient = WebChromeClient()
+                    setBackgroundColor(0xFF101828.toInt())
+                    loadUrl("https://m.youtube.com/")
+                }
+                youtubeView?.destroy()
+                youtubeView = web
+                container.addView(web, LinearLayout.LayoutParams(dp(320), dp(390)).apply { topMargin = dp(8) })
+            } else {
+                control(container, "‹") { controller?.seekToPreviousMediaItem() }
             control(container, if (controller?.isPlaying == true) "Ⅱ" else "▶") {
                 controller?.let { if (it.isPlaying) it.pause() else it.play() }
                 renderOverlay()
             }
             control(container, "›") { controller?.seekToNextMediaItem() }
-            control(container, "⌄") { expanded = false; renderOverlay() }
-            control(container, "×") { stopSelf() }
+            }
         }
 
         val windowParams = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            if (expanded) dp(344) else dp(64),
+            if (expanded) dp(if (youtubeMode) 470 else 90) else dp(64),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            (if (youtubeMode) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -157,6 +182,8 @@ class FloatingPlayerService : Service() {
 
     override fun onDestroy() {
         root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        youtubeView?.destroy()
+        youtubeView = null
         future?.let { MediaController.releaseFuture(it) }
         controller = null
         root = null
