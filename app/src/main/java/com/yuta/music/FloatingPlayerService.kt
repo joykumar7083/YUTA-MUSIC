@@ -129,10 +129,10 @@ class FloatingPlayerService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = resources.displayMetrics.widthPixels - dp(if (expanded) 270 else 76)
+            x = resources.displayMetrics.widthPixels - dp(if (youtubeMode) 356 else if (expanded) 270 else 76)
             y = dp(180)
         }
-        container.setOnTouchListener { _, event ->
+        if (!youtubeMode) container.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.rawX; downY = event.rawY
