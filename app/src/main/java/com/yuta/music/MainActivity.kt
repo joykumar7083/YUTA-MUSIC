@@ -13,7 +13,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,7 +27,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var songsBox: LinearLayout
     private lateinit var currentTitle: TextView
     private lateinit var currentArtist: TextView
-    private var songs = mutableListOf<Song>()
+    private val songs = mutableListOf<Song>()
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
 
@@ -43,13 +42,11 @@ class MainActivity : AppCompatActivity() {
         songsBox = findViewById(R.id.songList)
         currentTitle = findViewById(R.id.nowPlaying)
         currentArtist = findViewById(R.id.artistPlaying)
-
         val token = SessionToken(this, ComponentName(this, MusicPlaybackService::class.java))
         controllerFuture = MediaController.Builder(this, token).buildAsync()
         controllerFuture?.addListener({
             try { controller = controllerFuture?.get() } catch (_: Exception) {}
         }, ContextCompat.getMainExecutor(this))
-
         findViewById<Button>(R.id.tabLocal).setOnClickListener { showLocal() }
         findViewById<Button>(R.id.tabYoutube).setOnClickListener { showYoutube() }
         findViewById<Button>(R.id.searchYoutube).setOnClickListener { searchYoutube() }
@@ -94,11 +91,10 @@ class MainActivity : AppCompatActivity() {
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding(12, 12, 12, 12)
                 setBackgroundResource(R.drawable.bg_soft_card)
-                val icon = TextView(context).apply {
+                addView(TextView(context).apply {
                     text = "♫"; textSize = 23f; setTextColor(0xFF2563EB.toInt())
                     gravity = android.view.Gravity.CENTER
-                }
-                addView(icon, LinearLayout.LayoutParams(42, 48))
+                }, LinearLayout.LayoutParams(42, 48))
                 val textBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(12, 0, 0, 0) }
                 textBox.addView(TextView(context).apply {
                     text = song.title; textSize = 14f; setTextColor(0xFF17243B.toInt())
@@ -110,8 +106,7 @@ class MainActivity : AppCompatActivity() {
                 addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
                 setOnClickListener { playFrom(index) }
             }
-            val lp = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
-            songsBox.addView(row, lp)
+            songsBox.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 })
         }
     }
 
@@ -121,8 +116,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         c.setMediaItems(songs.map { MediaItem.fromUri(it.uri) }, index, 0L)
-        c.prepare()
-        c.play()
+        c.prepare(); c.play()
         currentTitle.text = songs[index].title
         currentArtist.text = songs[index].artist
         findViewById<Button>(R.id.playPause).text = "Ⅱ"
@@ -133,32 +127,26 @@ class MainActivity : AppCompatActivity() {
         songsBox.visibility = View.VISIBLE
         loadSongs()
     }
-
     private fun showYoutube() {
         findViewById<LinearLayout>(R.id.youtubeSearchBox).visibility = View.VISIBLE
         songsBox.visibility = View.GONE
     }
-
     private fun searchYoutube() {
         val query = findViewById<EditText>(R.id.searchInput).text.toString().trim()
         if (query.isBlank()) {
-            Toast.makeText(this, "Enter a song or artist name.", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(this, "Enter a song or artist name.", Toast.LENGTH_SHORT).show(); return
         }
-        val url = "https://www.youtube.com/results?search_query=" + Uri.encode(query)
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        startActivity(Intent(Intent.ACTION_VIEW,
+            Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query))))
     }
-
     private fun launchOverlay(compact: Boolean) {
         if (!Settings.canDrawOverlays(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             Toast.makeText(this, "Allow Display over other apps, then tap the overlay button again.", Toast.LENGTH_LONG).show()
             return
         }
-        ContextCompat.startForegroundService(this, Intent(this, FloatingPlayerService::class.java)
-            .putExtra("compact", compact))
+        startService(Intent(this, FloatingPlayerService::class.java).putExtra("compact", compact))
     }
-
     override fun onDestroy() {
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controller = null
