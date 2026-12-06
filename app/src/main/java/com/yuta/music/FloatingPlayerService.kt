@@ -102,8 +102,9 @@ class FloatingPlayerService : Service() {
                 x = resources.displayMetrics.widthPixels - dp(64)
                 y = dp(190)
             }
-            root = LinearLayout(this).apply { addView(bubble, LinearLayout.LayoutParams(dp(50), dp(50))) }
-            wm.addView(root, p)
+            val bubbleRoot = LinearLayout(this).apply { addView(bubble, LinearLayout.LayoutParams(dp(50), dp(50))) }
+            root = bubbleRoot
+            wm.addView(bubbleRoot, p)
             windowParams = p
             attachDrag(bubble, p)
             return
@@ -234,7 +235,7 @@ class FloatingPlayerService : Service() {
                     if (abs(dx) > dp(5) || abs(dy) > dp(5)) dragged = true
                     if (dragged) {
                         p.x = (startX + dx).toInt(); p.y = (startY + dy).toInt()
-                        try { wm.updateViewLayout(root, p) } catch (_: Exception) {}
+                        try { root?.let { wm.updateViewLayout(it, p) } } catch (_: Exception) {}
                     }
                     true
                 }
