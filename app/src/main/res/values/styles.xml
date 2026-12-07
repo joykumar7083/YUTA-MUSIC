@@ -1,20 +1,9 @@
 <resources>
-    <style name="Theme.YutaMusic" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#2563EB</item>
-        <item name="colorSecondary">#60A5FA</item>
-        <item name="android:fontFamily">sans</item>
-        <item name="android:statusBarColor">#F5F8FF</item>
-        <item name="android:navigationBarColor">#F5F8FF</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-    </style>
-    <style name="Theme.YutaMusic.Splash" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">@drawable/bg_splash_window</item>
-        <item name="android:statusBarColor">#0A1020</item>
-        <item name="android:navigationBarColor">#0A1020</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowActionModeOverlay">true</item>
-    </style>
+ <style name="Theme.YutaMusic" parent="Theme.Material3.DayNight.NoActionBar">
+  <item name="colorPrimary">#6D9EFF</item><item name="colorSecondary">#9CBFFF</item><item name="android:fontFamily">sans</item>
+  <item name="android:statusBarColor">#0C0E17</item><item name="android:navigationBarColor">#0C0E17</item><item name="android:windowLightStatusBar">false</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowLightNavigationBar">false</item>
+ </style>
+ <style name="Theme.YutaMusic.Splash" parent="Theme.Material3.DayNight.NoActionBar">
+  <item name="android:fontFamily">sans</item><item name="android:windowBackground">@drawable/bg_splash_window</item><item name="android:statusBarColor">#0A1020</item><item name="android:navigationBarColor">#0A1020</item><item name="android:windowLightStatusBar">false</item><item name="android:windowActionModeOverlay">true</item>
+ </style>
 </resources>
