@@ -3,6 +3,8 @@ package com.yutamusic.app;
 import android.content.Intent;import android.net.Uri;import androidx.annotation.Nullable;import androidx.media3.common.MediaItem;import androidx.media3.common.MediaMetadata;import androidx.media3.datasource.DefaultHttpDataSource;import androidx.media3.exoplayer.ExoPlayer;import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;import androidx.media3.session.MediaSession;import androidx.media3.session.MediaSessionService;import java.util.HashMap;import java.util.Map;
 
 public class MusicPlaybackService extends MediaSessionService {
+ private ExoPlayer player;
+ private MediaSession session;
  public static final String ACTION_PLAY="com.yutamusic.app.PLAY",ACTION_TOGGLE="com.yutamusic.app.TOGGLE",ACTION_STOP="com.yutamusic.app.STOP";
  public static final String EXTRA_URI="uri",EXTRA_TITLE="title",EXTRA_ARTIST="artist";
  public static void play(android.content.Context c,String uri,String title,String artist){Intent i=new Intent(c,MusicPlaybackService.class).setAction(ACTION_PLAY).putExtra(EXTRA_URI,uri).putExtra(EXTRA_TITLE,title).putExtra(EXTRA_ARTIST,artist);if(android.os.Build.VERSION.SDK_INT>=26)c.startForegroundService(i);else c.startService(i);}
