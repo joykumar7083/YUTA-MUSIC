@@ -71,6 +71,16 @@ public class MusicPlaybackService extends MediaSessionService {
         sPlayer.addMediaItem(item(t));
     }
 
+    public static void playNext(Context c, Track t) {
+        if (sPlayer == null || sQueue.isEmpty()) {
+            playQueue(c, Collections.singletonList(t), 0);
+            return;
+        }
+        int at = Math.max(0, Math.min(sPlayer.getCurrentMediaItemIndex() + 1, sQueue.size()));
+        sQueue.add(at, t);
+        sPlayer.addMediaItem(at, item(t));
+    }
+
     private static void start(Context c, String action) {
         Intent i = new Intent(c, MusicPlaybackService.class).setAction(action);
         try {
@@ -104,10 +114,12 @@ public class MusicPlaybackService extends MediaSessionService {
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(data))
                 .setAudioAttributes(attrs, true)
                 .setHandleAudioBecomingNoisy(true)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build();
         p.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException error) {
                 Toast.makeText(getApplicationContext(), "Couldn't play this track", Toast.LENGTH_SHORT).show();
+                if (p.hasNextMediaItem()) { p.seekToNextMediaItem(); p.prepare(); p.play(); }
             }
         });
         sPlayer = p;

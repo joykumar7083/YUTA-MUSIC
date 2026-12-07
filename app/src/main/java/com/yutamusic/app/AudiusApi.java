@@ -75,7 +75,10 @@ public final class AudiusApi {
             JSONObject user = o.optJSONObject("user");
             String artist = user == null ? "Unknown artist" : firstNonEmpty(user, "name", "handle");
             String art = firstNonEmpty(o.optJSONObject("artwork"), "480x480", "150x150", "1000x1000");
-            list.add(new Track(id, o.optString("title", "Untitled"), artist, art, streamUrl(id), false));
+            Track tr = new Track(id, o.optString("title", "Untitled"), artist, art, streamUrl(id), false);
+            JSONObject dl = o.optJSONObject("download");
+            tr.downloadable = o.optBoolean("is_downloadable", false) || (dl != null && dl.optBoolean("is_downloadable", false));
+            list.add(tr);
         }
         return list;
     }

@@ -10,6 +10,7 @@ public final class Store {
     private static Store instance;
     private final SharedPreferences sp;
     private final List<Track> liked;
+    private final List<Track> downloads;
 
     public static synchronized Store get(Context c) {
         if (instance == null) instance = new Store(c.getApplicationContext());
@@ -19,6 +20,7 @@ public final class Store {
     private Store(Context c) {
         sp = c.getSharedPreferences("yuta_store", Context.MODE_PRIVATE);
         liked = readList("liked");
+        downloads = readList("downloads");
     }
 
     private List<Track> readList(String key) {
@@ -116,4 +118,49 @@ public final class Store {
         while (l.size() > 12) l.remove(l.size() - 1);
         writeList("recent", l);
     }
+
+    public List<Track> downloads() { return new ArrayList<>(downloads); }
+
+    public Track downloaded(String id) {
+        for (Track t : downloads) if (t.id.equals(id)) return t;
+        return null;
+    }
+
+    public void addDownload(Track t) {
+        for (int i = 0; i < downloads.size(); i++) if (downloads.get(i).id.equals(t.id)) { downloads.remove(i); break; }
+        downloads.add(0, t);
+        writeList("downloads", downloads);
+    }
+
+    public void removeDownload(String id) {
+        for (int i = 0; i < downloads.size(); i++) if (downloads.get(i).id.equals(id)) { downloads.remove(i); break; }
+        writeList("downloads", downloads);
+    }
+
+    public List<String> searches() {
+        List<String> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(sp.getString("searches", "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    public void addSearch(String q) {
+        if (q == null || q.trim().isEmpty()) return;
+        List<String> l = searches();
+        l.remove(q);
+        l.add(0, q);
+        while (l.size() > 8) l.remove(l.size() - 1);
+        JSONArray a = new JSONArray();
+        for (String s : l) a.put(s);
+        sp.edit().putString("searches", a.toString()).apply();
+    }
+
+    public void clearSearches() { sp.edit().remove("searches").apply(); }
+
+    public boolean islandEnabled() { return sp.getBoolean("island_on", true); }
+    public void setIslandEnabled(boolean v) { sp.edit().putBoolean("island_on", v).apply(); }
+    public boolean islandAsked() { return sp.getBoolean("island_asked", false); }
+    public void setIslandAsked() { sp.edit().putBoolean("island_asked", true).apply(); }
 }

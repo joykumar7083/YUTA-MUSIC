@@ -5,6 +5,7 @@ import org.json.JSONObject;
 public final class Track {
     public final String id, title, artist, artwork, uri;
     public final boolean local;
+    public boolean downloadable = true;
 
     public Track(String id, String title, String artist, String artwork, String uri, boolean local) {
         this.id = id == null ? "" : id;
@@ -24,13 +25,16 @@ public final class Track {
             o.put("artwork", artwork);
             o.put("uri", uri);
             o.put("local", local);
+            o.put("dl", downloadable);
         } catch (Exception ignored) {}
         return o;
     }
 
     public static Track fromJson(JSONObject o) {
-        return new Track(o.optString("id", ""), o.optString("title", "Untitled"),
+        Track t = new Track(o.optString("id", ""), o.optString("title", "Untitled"),
                 o.optString("artist", "Unknown artist"), o.optString("artwork", ""),
                 o.optString("uri", ""), o.optBoolean("local", false));
+        t.downloadable = o.optBoolean("dl", true);
+        return t;
     }
 }
