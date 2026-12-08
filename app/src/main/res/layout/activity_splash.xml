@@ -2,20 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center"
-    android:padding="32dp" android:background="#0A1020">
-    <ImageView android:layout_width="116dp" android:layout_height="116dp"
-        android:src="@drawable/ic_yuta_mark" android:contentDescription="YUTA MUSIC logo"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="YUTA MUSIC" android:textSize="25sp" android:textStyle="bold"
-        android:letterSpacing="0.16" android:textColor="#FFFFFF" android:layout_marginTop="25dp"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="SOUND WITHOUT LIMITS" android:textSize="10sp"
-        android:letterSpacing="0.22" android:textColor="#8EAAD0" android:layout_marginTop="9dp"/>
+    android:padding="32dp" android:background="#000000">
+    <ImageView android:id="@+id/splashLogo" android:layout_width="220dp" android:layout_height="220dp"
+        android:src="@drawable/yuta_logo" android:scaleType="fitCenter"
+        android:contentDescription="YUTA MUSIC logo"/>
     <ProgressBar android:id="@+id/splashProgress" style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="184dp" android:layout_height="4dp"
-        android:max="100" android:progress="0" android:progressTint="#65A5FF"
-        android:progressBackgroundTint="#253653" android:layout_marginTop="52dp"/>
+        android:max="100" android:progress="0" android:progressTint="#00E676"
+        android:progressBackgroundTint="#1B3A24" android:layout_marginTop="40dp"/>
     <TextView android:id="@+id/splashStatus" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:text="Preparing your music space"
-        android:textSize="11sp" android:textColor="#8EAAD0" android:layout_marginTop="13dp"/>
+        android:textSize="11sp" android:textColor="#8FBF9F" android:layout_marginTop="13dp"/>
 </LinearLayout>

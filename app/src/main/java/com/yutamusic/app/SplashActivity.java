@@ -1,3 +1,27 @@
 package com.yutamusic.app;
-import android.app.Activity; import android.content.Intent; import android.graphics.Color; import android.os.Bundle; import android.view.Gravity; import android.widget.*;
-public class SplashActivity extends Activity { @Override protected void onCreate(Bundle b) { super.onCreate(b); getWindow().setStatusBarColor(0xff0a0c14); getWindow().setNavigationBarColor(0xff0a0c14); LinearLayout root=new LinearLayout(this); root.setGravity(Gravity.CENTER); root.setOrientation(1); root.setBackgroundColor(0xff0a0c14); TextView logo=new TextView(this); logo.setText("YUTA"); logo.setTextColor(Color.WHITE); logo.setTextSize(38); logo.setLetterSpacing(.18f); logo.setGravity(Gravity.CENTER); TextView sub=new TextView(this); sub.setText("M U S I C"); sub.setTextColor(0xff96a5c3); sub.setTextSize(12); sub.setGravity(Gravity.CENTER); root.addView(logo); root.addView(sub); setContentView(root); root.postDelayed(()->{startActivity(new Intent(this,MainActivity.class));finish();},650); } }
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.ImageView;
+
+public class SplashActivity extends Activity {
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(0xff000000);
+        getWindow().setNavigationBarColor(0xff000000);
+        setContentView(R.layout.activity_splash);
+
+        ImageView logo = findViewById(R.id.splashLogo);
+        logo.setAlpha(0f);
+        logo.setScaleX(0.9f);
+        logo.setScaleY(0.9f);
+        logo.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(600).start();
+
+        // Go to the main screen after the logo has been on screen for a moment
+        getWindow().getDecorView().postDelayed(() -> {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        }, 1400);
+    }
+}
